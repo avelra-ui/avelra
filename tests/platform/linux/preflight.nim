@@ -11,7 +11,7 @@ let spec = LibrarySpec(
   minMinor: 24
 )
 
-suite "runtime dependency diagnostics":
+suite "Linux preflight":
   test "reports a missing library":
     let checks = evaluateLinux(@[
       LibraryProbe(spec: spec, present: false)

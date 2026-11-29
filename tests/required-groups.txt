@@ -1,5 +1,5 @@
 core
-runtime_deps
+preflight
 installer
 package_payload
 release_tree
