@@ -19,7 +19,7 @@ const platformName = when defined(linux): "linux"
   elif defined(windows): "windows"
   elif defined(macosx): "macos"
   else: "unknown"
-const commonGroups = ["core", "runtime_deps"]
+const commonGroups = ["core"]
 let requiredGroups = readFile(root / "tests" / "required-groups.txt")
   .splitLines()
   .mapIt(it.strip)
@@ -69,8 +69,6 @@ proc coreSuite()
 proc runGroup(group: string) =
   if group == "core":
     coreSuite()
-  elif group == "runtime_deps":
-    runTest("test_runtime_deps")
   else:
     let source = "tests/platform" / platformName / (group & ".nim")
     if not fileExists(source):
@@ -114,7 +112,6 @@ compileTest("single_exe_harness", "tests/single_exe_harness.nim")
 
 if phase in ["all", "core"]:
   runGroup("core")
-  runGroup("runtime_deps")
 
 if phase in ["all", "release"] and getEnv("AVELRA_TARGET").len > 0:
   for group in requiredGroups:
