@@ -78,41 +78,43 @@ proc latestVersionInDirectories*(root: string): string =
         if result.len == 0 or versionCmp(candidate, result) > 0:
           result = candidate
 
-proc evaluateWindows*(snapshot: PlatformSnapshot): seq[CheckResult] =
-  result.add checkVersion(
-    "Windows", snapshot.osVersion, MinWindowsVersion,
-    "update Windows to 10.0.19044 or newer"
-  )
-  result.add checkVersion(
-    "WebView2 Runtime", snapshot.webView2Version, MinWebView2Version,
-    "install Microsoft Edge WebView2 Evergreen Runtime"
-  )
-  if snapshot.vcRuntime:
-    result.add CheckResult(display: "VC++ 2015-2022 x64 runtime",
-      detail: "present", state: checkOk)
-  else:
-    result.add CheckResult(display: "VC++ 2015-2022 x64 runtime",
-      detail: "not found", state: checkMissing,
-      hint: "install Microsoft Visual C++ 2015-2022 Redistributable (x64)")
+when defined(windows):
+  proc evaluateWindows*(snapshot: PlatformSnapshot): seq[CheckResult] =
+    result.add checkVersion(
+      "Windows", snapshot.osVersion, MinWindowsVersion,
+      "update Windows to 10.0.19044 or newer"
+    )
+    result.add checkVersion(
+      "WebView2 Runtime", snapshot.webView2Version, MinWebView2Version,
+      "install Microsoft Edge WebView2 Evergreen Runtime"
+    )
+    if snapshot.vcRuntime:
+      result.add CheckResult(display: "VC++ 2015-2022 x64 runtime",
+        detail: "present", state: checkOk)
+    else:
+      result.add CheckResult(display: "VC++ 2015-2022 x64 runtime",
+        detail: "not found", state: checkMissing,
+        hint: "install Microsoft Visual C++ 2015-2022 Redistributable (x64)")
 
-proc evaluateMacos*(snapshot: PlatformSnapshot): seq[CheckResult] =
-  result.add checkVersion(
-    "macOS", snapshot.osVersion, MinMacosVersion,
-    "update macOS to 12.0 or newer"
-  )
-  if snapshot.arch == "x86_64":
-    result.add CheckResult(display: "architecture", detail: "x86_64",
-      state: checkOk)
-  else:
-    result.add CheckResult(display: "architecture",
-      detail: snapshot.arch & " (x86_64 required)", state: checkTooOld,
-      hint: "use the macOS x64 Avelra build")
-  if snapshot.webKitPresent:
-    result.add CheckResult(display: "WebKit framework", detail: "present",
-      state: checkOk)
-  else:
-    result.add CheckResult(display: "WebKit framework", detail: "not found",
-      state: checkMissing, hint: "restore the macOS system WebKit framework")
+when defined(macosx):
+  proc evaluateMacos*(snapshot: PlatformSnapshot): seq[CheckResult] =
+    result.add checkVersion(
+      "macOS", snapshot.osVersion, MinMacosVersion,
+      "update macOS to 12.0 or newer"
+    )
+    if snapshot.arch == "x86_64":
+      result.add CheckResult(display: "architecture", detail: "x86_64",
+        state: checkOk)
+    else:
+      result.add CheckResult(display: "architecture",
+        detail: snapshot.arch & " (x86_64 required)", state: checkTooOld,
+        hint: "use the macOS x64 Avelra build")
+    if snapshot.webKitPresent:
+      result.add CheckResult(display: "WebKit framework", detail: "present",
+        state: checkOk)
+    else:
+      result.add CheckResult(display: "WebKit framework", detail: "not found",
+        state: checkMissing, hint: "restore the macOS system WebKit framework")
 
 proc failures*(checks: openArray[CheckResult]): int =
   for item in checks:
