@@ -21,6 +21,7 @@ if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
 }
 New-Item -ItemType Directory -Force -Path $Artifacts | Out-Null
 $TreeForNsis = $Tree.Replace('/', '\')
+$PrereqScript = (Join-Path $PSScriptRoot "windows-prereq.ps1").Replace('/', '\')
 
 $Script = @"
 !include "MUI2.nsh"
@@ -34,6 +35,36 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
+
+Section "Prerequisites" SecPrereq
+  SetOutPath "`$TEMP"
+  File /oname=avelra-prereq.ps1 "$PrereqScript"
+  nsExec::ExecToStack 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "`$TEMP\avelra-prereq.ps1" -Mode Check'
+  Pop $0
+  StrCmp $0 "0" prereq_done
+  IfSilent prereq_silent_missing
+  MessageBox MB_YESNO|MB_ICONQUESTION "Avelra requires WebView2 Evergreen and the Microsoft Visual C++ 2015-2022 x64 runtime. Install missing prerequisites now? Administrator approval will be requested." IDYES prereq_install IDNO prereq_decline
+prereq_install:
+  nsExec::ExecToStack 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "`$TEMP\avelra-prereq.ps1" -Mode Install'
+  Pop $0
+  StrCmp $0 "0" prereq_done
+  StrCmp $0 "3010" prereq_reboot
+  MessageBox MB_ICONSTOP "Avelra prerequisites could not be installed. Avelra was not installed. See %TEMP%\avelra-prereq.log."
+  SetErrorLevel 2
+  Abort
+prereq_reboot:
+  MessageBox MB_OK "Avelra prerequisites were installed. Restart Windows before first use."
+  Goto prereq_done
+prereq_decline:
+  MessageBox MB_ICONSTOP "Avelra requires WebView2 and the Visual C++ 2015-2022 x64 runtime. Avelra was not installed."
+  SetErrorLevel 2
+  Abort
+prereq_silent_missing:
+  SetErrorLevel 2
+  Abort
+prereq_done:
+  Delete "`$TEMP\avelra-prereq.ps1"
+SectionEnd
 
 Section "Avelra" SecMain
   SetOutPath "`$INSTDIR"
