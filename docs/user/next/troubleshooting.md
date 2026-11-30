@@ -190,7 +190,9 @@ Do not use `dpkg -i` unless you intend to resolve dependencies manually.
 
 Install the Microsoft WebView2 Evergreen Runtime and the Visual C++ 2015–2022
 x64 runtime. Run `avelra doctor` from the installed SDK; it reports missing
-prerequisites before the GUI starts. The Windows build is unsigned.
+prerequisites before the GUI starts. Windows builds older than 10.0.19044 are
+reported as an unsupported warning; WebView2 and VC++ are the blocking
+prerequisites. The Windows build is unsigned.
 
 ### macOS: architecture or version rejected
 

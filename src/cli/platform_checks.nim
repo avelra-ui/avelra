@@ -17,6 +17,7 @@ type
     detail*: string
     hint*: string
     state*: CheckState
+    warning*: bool
 
   PlatformSnapshot* = object
     osVersion*: string
@@ -26,7 +27,7 @@ type
     webKitPresent*: bool
 
 const
-  MinWindowsVersion* = "10.0.19044"   # Windows 10 22H2 (LTSC 2021)
+  MinWindowsVersion* = "10.0.19044"   # Windows 10 21H2 / LTSC 2021
   MinWebView2Version* = "100.0.0"
   MinMacosVersion* = "12.0"
 
@@ -82,8 +83,10 @@ when defined(windows):
   proc evaluateWindows*(snapshot: PlatformSnapshot): seq[CheckResult] =
     result.add checkVersion(
       "Windows", snapshot.osVersion, MinWindowsVersion,
-      "update Windows to 10.0.19044 or newer"
+      "Windows 10 21H2/LTSC 2021 (10.0.19044) or newer is recommended"
     )
+    if result[0].state != checkOk:
+      result[0].warning = true
     result.add checkVersion(
       "WebView2 Runtime", snapshot.webView2Version, MinWebView2Version,
       "install Microsoft Edge WebView2 Evergreen Runtime"
@@ -118,7 +121,7 @@ when defined(macosx):
 
 proc failures*(checks: openArray[CheckResult]): int =
   for item in checks:
-    if item.state != checkOk:
+    if item.state != checkOk and not item.warning:
       inc result
 
 when defined(windows):
@@ -159,19 +162,20 @@ elif defined(macosx):
 proc printChecks*(title: string; checks: openArray[CheckResult]) =
   echo title
   for item in checks:
+    let prefix = if item.warning: "warning: " else: ""
     case item.state
     of checkOk:
       echo "  ", item.display, ": OK (", item.detail, ")"
     of checkMissing:
-      echo "  ", item.display, ": MISSING"
+      echo "  ", item.display, ": ", prefix, "MISSING"
       echo "    ", item.detail
       if item.hint.len > 0: echo "    hint: ", item.hint
     of checkTooOld:
-      echo "  ", item.display, ": unsupported"
+      echo "  ", item.display, ": ", prefix, "unsupported"
       echo "    ", item.detail
       if item.hint.len > 0: echo "    hint: ", item.hint
     of checkUnknown:
-      echo "  ", item.display, ": unknown"
+      echo "  ", item.display, ": ", prefix, "unknown"
       echo "    ", item.detail
       if item.hint.len > 0: echo "    hint: ", item.hint
   echo "status: ", (if failures(checks) == 0: "OK" else: "FAILED")
@@ -182,9 +186,13 @@ when defined(windows) or defined(macosx):
       when defined(windows): evaluateWindows(windowsSnapshot())
       else: evaluateMacos(macosSnapshot())
     if failures(checks) == 0:
+      for item in checks:
+        if item.warning and item.state != checkOk:
+          stderr.writeLine("avelra: warning: ", item.display, " is unsupported")
+          if item.hint.len > 0: stderr.writeLine("  hint: ", item.hint)
       return true
     for item in checks:
-      if item.state != checkOk:
+      if item.state != checkOk and not item.warning:
         stderr.writeLine("avelra: ", item.display, " is unavailable")
         if item.hint.len > 0: stderr.writeLine("  hint: ", item.hint)
     stderr.writeLine("Run 'avelra doctor' for details.")

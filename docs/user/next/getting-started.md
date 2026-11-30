@@ -83,7 +83,7 @@ npx avelra --version
 ## Windows SDK preview
 
 The Windows SDK is distributed as a per-user NSIS installer for Windows 10
-22H2 and Windows 11. It does not require administrator rights.
+21H2/LTSC 2021 (build 19044) or newer, and Windows 11. It does not require administrator rights.
 
 1. Download `avelra-<version>-windows-x64-setup.exe`.
 2. Run the installer and keep the default location:
@@ -104,7 +104,9 @@ directory.
 The Windows build includes the Apps entry and removes the install root
 during uninstall. WebView2 Evergreen Runtime and the Microsoft Visual C++
 2015–2022 x64 runtime are required; `avelra doctor` reports missing
-prerequisites before GUI startup.
+prerequisites before GUI startup. Older Windows 10 builds are reported as an
+unsupported warning, not a missing dependency; Windows version does not appear
+as an install prerequisite.
 
 
 ## macOS x64
