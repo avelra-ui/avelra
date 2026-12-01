@@ -70,9 +70,6 @@ Section "Avelra" SecMain
   SetOutPath "`$INSTDIR"
   File /r "$TreeForNsis\*"
   WriteUninstaller "`$INSTDIR\uninstall.exe"
-  CreateDirectory "`$SMPROGRAMS\Avelra"
-  CreateShortcut "`$SMPROGRAMS\Avelra\Avelra CLI.lnk" "`$INSTDIR\bin\avelra.exe"
-
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "DisplayName" "Avelra"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "DisplayVersion" "$Version"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "Publisher" "Avelra"

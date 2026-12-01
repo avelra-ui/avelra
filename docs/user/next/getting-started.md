@@ -3,8 +3,8 @@
 This guide takes you from a supported system to a running Avelra application.
 It targets the **Avelra 0.5.0**.
 
-Avelra applications build with the prebuilt SDK. Nim is only needed when
-working on the runtime itself.
+Avelra applications build with the prebuilt Avelra distribution. Nim is only
+needed when working on the runtime itself.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ sudo apt install libgtk-3-0t64 libwebkit2gtk-4.1-0
 Older Debian/Ubuntu releases may use the package name `libgtk-3-0` instead of
 `libgtk-3-0t64`.
 
-## Install the SDK
+## Install Avelra
 
 Choose one of the release artifacts. All examples use version `0.5.0`; replace
 it with the version you downloaded.
@@ -80,9 +80,9 @@ npx avelra --version
 ```
 
 
-## Windows SDK preview
+## Windows preview
 
-The Windows SDK is distributed as a per-user NSIS installer for Windows 10
+Avelra is distributed on Windows as a per-user NSIS installer for Windows 10
 21H2/LTSC 2021 (build 19044) or newer, and Windows 11. It does not require administrator rights.
 
 1. Download `avelra-<version>-windows-x64-setup.exe`.
@@ -96,9 +96,9 @@ The Windows SDK is distributed as a per-user NSIS installer for Windows 10
    & "$env:LOCALAPPDATA\Avelra\bin\avelra.exe" doctor
    ```
 
-The installer adds an **Avelra SDK** entry to Windows Settings → Apps. Use that
+The installer adds an **Avelra** entry to Windows Settings → Apps. Use that
 entry, or `%LOCALAPPDATA%\Avelra\uninstall.exe`, to uninstall. Uninstall
-removes the SDK payload, the Start Menu shortcut, the Apps entry and the install
+removes the installed Avelra files, the Apps entry and the install
 directory.
 
 The Windows build includes the Apps entry and removes the install root
@@ -111,7 +111,7 @@ as an install prerequisite.
 
 ## macOS x64
 
-Avelra 0.5.0 provides macOS x64 SDK archives and a DMG. The builds are
+Avelra 0.5.0 provides macOS x64 archives and a DMG. The builds are
 unsigned. macOS arm64 is not supported in this release.
 
 Requirements: macOS 15 or newer, x86_64.
