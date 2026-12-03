@@ -100,7 +100,7 @@ python scripts/release/install_manifest.py --source nsis --artifact $Output `
   --root $Tree --version $Version --target windows-x64 `
   --commit (git rev-parse HEAD) --install-root-kind env `
   --install-root-value LOCALAPPDATA --install-root-subdir Avelra `
-  --package-manager nsis --package-arch windows-x64 --current-user `
+  --package-manager nsis --package-arch windows-x64 `
   --output (Join-Path $ManifestDir "nsis.json")
 if ($LASTEXITCODE -ne 0) { throw "install manifest generation failed" }
 
