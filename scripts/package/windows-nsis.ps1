@@ -94,6 +94,16 @@ Set-Content -Path $Nsi -Value $Script -Encoding UTF8
 & makensis $Nsi
 if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
 
+$ManifestDir = Join-Path $ReleaseDir "install-manifests"
+New-Item -ItemType Directory -Force -Path $ManifestDir | Out-Null
+python scripts/release/install_manifest.py --source nsis --artifact $Output `
+  --root $Tree --version $Version --target windows-x64 `
+  --commit (git rev-parse HEAD) --install-root-kind env `
+  --install-root-value LOCALAPPDATA --install-root-subdir Avelra `
+  --package-manager nsis --package-arch windows-x64 --current-user `
+  --output (Join-Path $ManifestDir "nsis.json")
+if ($LASTEXITCODE -ne 0) { throw "install manifest generation failed" }
+
 $hash = (Get-FileHash $Output -Algorithm SHA256).Hash.ToLower()
 Add-Content -Path (Join-Path $ReleaseDir "SHA256SUMS") -Value "$hash  $(Split-Path -Leaf $Output)"
 Write-Host "installer: $Output"

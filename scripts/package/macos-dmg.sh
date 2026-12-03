@@ -19,6 +19,18 @@ OUT="$ARTIFACTS/avelra-$ARTIFACT_LABEL-$TARGET.dmg"
 mkdir -p "$ARTIFACTS"
 rm -f "$OUT"
 hdiutil create -volname "Avelra" -srcfolder "$TREE" -ov -format UDZO "$OUT"
+MANIFESTS="$RELEASE_DIR/install-manifests"
+mkdir -p "$MANIFESTS"
+python3 "$ROOT/scripts/release/install_manifest.py" \
+  --source dmg --artifact "$OUT" --root "$TREE" --version "$VERSION" \
+  --target "$TARGET" --commit "$(git rev-parse HEAD)" \
+  --install-root-kind prefix --package-manager archive --package-arch "$TARGET" \
+  --current-user --output "$MANIFESTS/dmg.json"
+
 hash="$(shasum -a 256 "$OUT" | awk '{print $1}')"
-printf '%s  %s\n' "$hash" "$(basename "$OUT")" >> "$RELEASE_DIR/SHA256SUMS"
+printf '%s  %s\n' "$hash" "artifacts/$(basename "$OUT")" >> "$RELEASE_DIR/SHA256SUMS"
+if [[ -f "$MANIFESTS/dmg.json" ]]; then
+  mhash="$(shasum -a 256 "$MANIFESTS/dmg.json" | awk '{print $1}')"
+  printf '%s  install-manifests/dmg.json\n' "$mhash" >> "$RELEASE_DIR/SHA256SUMS"
+fi
 echo "installer: $OUT"
