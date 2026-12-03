@@ -163,10 +163,10 @@ rm -rf "$STAGE/debroot" "$STAGE/tarroot"
   cd "$STAGE"
   sha256sum manifest.json > SHA256SUMS
   if [[ -d artifacts ]]; then
-    (cd artifacts && sha256sum * >> ../SHA256SUMS)
+    sha256sum artifacts/* >> SHA256SUMS
   fi
   if [[ -d install-manifests ]]; then
-    (cd install-manifests && sha256sum * >> ../SHA256SUMS)
+    sha256sum install-manifests/* >> SHA256SUMS
   fi
 )
 

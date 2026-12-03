@@ -41,9 +41,9 @@ for entry in manifest["files"]:
     assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"]
 PY
 
-mkdir -p "$TMP/flat"
-cp "$REL/manifest.json" "$REL/SHA256SUMS" "$REL/artifacts/"* "$TMP/flat/"
-(cd "$TMP/flat" && sha256sum -c SHA256SUMS >/dev/null)
+test -f "$REL/install-manifests/tar.json"
+test -f "$REL/install-manifests/deb.json"
+(cd "$REL" && sha256sum -c SHA256SUMS >/dev/null)
 
 mkdir -p "$TMP/tar" "$TMP/deb"
 tar -xzf "$REL/artifacts/avelra-$VERSION-linux-x64.tar.gz" -C "$TMP/tar"

@@ -48,7 +48,7 @@ def entry(path: Path, root: Path, current_user: bool) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", required=True, choices=["tar", "deb", "zip", "nsis"])
+    ap.add_argument("--source", required=True, choices=["tar", "deb", "zip", "nsis", "dmg"])
     ap.add_argument("--artifact", required=True, type=Path)
     ap.add_argument("--root", required=True, type=Path)
     ap.add_argument("--version", required=True)

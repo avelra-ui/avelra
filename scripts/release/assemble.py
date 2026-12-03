@@ -120,11 +120,21 @@ def main() -> int:
         else:
             with tarfile.open(artifacts / f"{name}.tar.gz", "w:gz") as tf:
                 tf.add(tree, arcname=name)
+            subprocess.run([
+                sys.executable, str(ROOT / "scripts/release/install_manifest.py"),
+                "--source", "tar", "--artifact", str(artifacts / f"{name}.tar.gz"),
+                "--root", str(tree), "--version", args.version, "--target", args.target,
+                "--commit", args.commit, "--install-root-kind", "prefix",
+                "--package-manager", "archive", "--package-arch", args.target,
+                "--current-user", "--output", str(manifests / "tar.json"),
+            ], check=True)
 
         sums = stage / "SHA256SUMS"
-        entries = [manifest] + sorted(artifacts.iterdir()) + sorted(manifests.iterdir())
+        entries = [(manifest, "manifest.json")]
+        entries += [(path, f"artifacts/{path.name}") for path in sorted(artifacts.iterdir())]
+        entries += [(path, f"install-manifests/{path.name}") for path in sorted(manifests.iterdir())]
         sums.write_text(
-            "".join(f"{sha256(path)}  {path.name}\n" for path in entries),
+            "".join(f"{sha256(path)}  {rel}\n" for path, rel in entries),
             encoding="utf-8",
         )
         shutil.move(str(stage), final)
