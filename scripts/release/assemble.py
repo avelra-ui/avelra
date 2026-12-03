@@ -115,7 +115,7 @@ def main() -> int:
                 "--root", str(tree), "--version", args.version, "--target", args.target,
                 "--commit", args.commit, "--install-root-kind", "prefix",
                 "--package-manager", "archive", "--package-arch", args.target,
-                "--current-user", "--output", str(manifests / "zip.json"),
+                "--output", str(manifests / "zip.json"),
             ], check=True)
         else:
             with tarfile.open(artifacts / f"{name}.tar.gz", "w:gz") as tf:
@@ -126,7 +126,7 @@ def main() -> int:
                 "--root", str(tree), "--version", args.version, "--target", args.target,
                 "--commit", args.commit, "--install-root-kind", "prefix",
                 "--package-manager", "archive", "--package-arch", args.target,
-                "--current-user", "--output", str(manifests / "tar.json"),
+                "--output", str(manifests / "tar.json"),
             ], check=True)
 
         sums = stage / "SHA256SUMS"

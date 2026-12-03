@@ -3,10 +3,6 @@
 from __future__ import annotations
 import argparse, getpass, hashlib, json, os, stat
 from pathlib import Path
-try:
-    import grp, pwd
-except ImportError:  # Windows has no pwd/grp; symbolic owners are used there.
-    grp = pwd = None
 
 SCHEMA = 1
 
@@ -19,30 +15,18 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def owner(path: Path) -> tuple[str, str]:
-    if pwd is None or grp is None:
-        return "current-user", "current-group"
-    st = path.lstat()
-    return pwd.getpwuid(st.st_uid).pw_name, grp.getgrgid(st.st_gid).gr_name
-
-
-def entry(path: Path, root: Path, current_user: bool) -> dict:
+def entry(path: Path, root: Path) -> dict:
     rel = path.relative_to(root).as_posix()
     if rel == ".":
         rel = ""
     st = path.lstat()
     if stat.S_ISLNK(st.st_mode):
         return {"path": rel, "type": "symlink", "mode": None,
-                "owner": "current-user" if current_user else owner(path)[0],
-                "group": "current-group" if current_user else owner(path)[1],
                 "target": os.readlink(path)}
     if path.is_dir():
         return {"path": rel, "type": "dir", "mode": format(stat.S_IMODE(st.st_mode), "04o"),
-                "owner": "current-user" if current_user else owner(path)[0],
-                "group": "current-group" if current_user else owner(path)[1]}
+                }
     return {"path": rel, "type": "file", "mode": format(stat.S_IMODE(st.st_mode), "04o"),
-            "owner": "current-user" if current_user else owner(path)[0],
-            "group": "current-group" if current_user else owner(path)[1],
             "sha256": sha256(path), "size": st.st_size}
 
 
@@ -62,15 +46,13 @@ def main() -> int:
     ap.add_argument("--package-version", default=None)
     ap.add_argument("--package-arch", default=None)
     ap.add_argument("--package-metadata", default="{}")
-    ap.add_argument("--current-user", action="store_true",
-                    help="record owner/group as current-user/current-group")
     ap.add_argument("--output", required=True, type=Path)
     args = ap.parse_args()
     if not args.artifact.is_file():
         raise SystemExit(f"artifact not found: {args.artifact}")
     if not args.root.is_dir():
         raise SystemExit(f"root not found: {args.root}")
-    entries = [entry(p, args.root, args.current_user) for p in sorted(args.root.rglob("*"))]
+    entries = [entry(p, args.root) for p in sorted(args.root.rglob("*"))]
     entries = [e for e in entries if e["path"]]
     manifest = {
         "schema_version": SCHEMA,

@@ -116,7 +116,7 @@ if [[ "$MODE" == "all" || "$MODE" == "tar" ]]; then
     --source tar --artifact "$STAGE/artifacts/$PACKAGE_NAME.tar.gz" \
     --root "$STAGE/tarroot/$PACKAGE_NAME" --version "$VERSION" \
     --target "$TARGET" --commit "$COMMIT" --install-root-kind prefix \
-    --package-manager archive --package-arch "$TARGET" --current-user \
+    --package-manager archive --package-arch "$TARGET" \
     --output "$STAGE/install-manifests/tar.json"
 fi
 
