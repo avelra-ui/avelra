@@ -101,18 +101,28 @@ def main() -> int:
 
         artifacts = stage / "artifacts"
         artifacts.mkdir()
+        manifests = stage / "install-manifests"
+        manifests.mkdir()
         name = f"avelra-{label}-{args.target}"
         if spec["archive"] == "zip":
             with zipfile.ZipFile(artifacts / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as zf:
                 for path in sorted(tree.rglob("*")):
                     if path.is_file():
                         zf.write(path, f"{name}/{path.relative_to(tree).as_posix()}")
+            subprocess.run([
+                sys.executable, str(ROOT / "scripts/release/install_manifest.py"),
+                "--source", "zip", "--artifact", str(artifacts / f"{name}.zip"),
+                "--root", str(tree), "--version", args.version, "--target", args.target,
+                "--commit", args.commit, "--install-root-kind", "prefix",
+                "--package-manager", "archive", "--package-arch", args.target,
+                "--current-user", "--output", str(manifests / "zip.json"),
+            ], check=True)
         else:
             with tarfile.open(artifacts / f"{name}.tar.gz", "w:gz") as tf:
                 tf.add(tree, arcname=name)
 
         sums = stage / "SHA256SUMS"
-        entries = [manifest] + sorted(artifacts.iterdir())
+        entries = [manifest] + sorted(artifacts.iterdir()) + sorted(manifests.iterdir())
         sums.write_text(
             "".join(f"{sha256(path)}  {path.name}\n" for path in entries),
             encoding="utf-8",

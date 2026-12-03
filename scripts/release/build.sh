@@ -105,13 +105,19 @@ python3 "$ROOT/scripts/release/manifest.py" \
 
 PACKAGE_NAME="avelra-$ARTIFACT_LABEL-$TARGET"
 if [[ "$MODE" != "tree" ]]; then
-  mkdir -p "$STAGE/artifacts"
+  mkdir -p "$STAGE/artifacts" "$STAGE/install-manifests"
 fi
 if [[ "$MODE" == "all" || "$MODE" == "tar" ]]; then
   mkdir -p "$STAGE/tarroot/$PACKAGE_NAME"
   cp -a "$TREE/." "$STAGE/tarroot/$PACKAGE_NAME/"
   tar -czf "$STAGE/artifacts/$PACKAGE_NAME.tar.gz" \
     -C "$STAGE/tarroot" "$PACKAGE_NAME"
+  python3 "$ROOT/scripts/release/install_manifest.py" \
+    --source tar --artifact "$STAGE/artifacts/$PACKAGE_NAME.tar.gz" \
+    --root "$STAGE/tarroot/$PACKAGE_NAME" --version "$VERSION" \
+    --target "$TARGET" --commit "$COMMIT" --install-root-kind prefix \
+    --package-manager archive --package-arch "$TARGET" --current-user \
+    --output "$STAGE/install-manifests/tar.json"
 fi
 
 if [[ "$MODE" == "all" || "$MODE" == "deb" ]]; then
@@ -142,6 +148,13 @@ Description: Avelra desktop runtime and SDK
 CONTROL
   dpkg-deb --root-owner-group --build "$DEB_ROOT" \
     "$STAGE/artifacts/avelra_${VERSION}_amd64.deb"
+  python3 "$ROOT/scripts/release/install_manifest.py" \
+    --source deb --artifact "$STAGE/artifacts/avelra_${VERSION}_amd64.deb" \
+    --root "$DEB_ROOT/usr" --version "$VERSION" --target "$TARGET" \
+    --commit "$COMMIT" --install-root-kind absolute --install-root-value /usr \
+    --package-manager dpkg --package-arch amd64 \
+    --package-metadata '{"depends":["libgtk-3-0t64 | libgtk-3-0","libwebkit2gtk-4.1-0"]}' \
+    --output "$STAGE/install-manifests/deb.json"
 fi
 
 rm -rf "$STAGE/debroot" "$STAGE/tarroot"
@@ -151,6 +164,9 @@ rm -rf "$STAGE/debroot" "$STAGE/tarroot"
   sha256sum manifest.json > SHA256SUMS
   if [[ -d artifacts ]]; then
     (cd artifacts && sha256sum * >> ../SHA256SUMS)
+  fi
+  if [[ -d install-manifests ]]; then
+    (cd install-manifests && sha256sum * >> ../SHA256SUMS)
   fi
 )
 
