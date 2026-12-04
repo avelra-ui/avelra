@@ -99,7 +99,7 @@ def main() -> int:
             [
                 sys.executable, str(ROOT / "scripts/release/manifest.py"),
                 "--tree", str(tree),
-                "--version", build_version,
+                "--version", args.version,
                 "--target", args.target,
                 "--commit", args.commit,
                 "--output", str(manifest),
