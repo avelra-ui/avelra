@@ -9,6 +9,11 @@ $ReleaseDir = (Resolve-Path $ReleaseDir).Path
 $Tree = Join-Path $ReleaseDir "tree"
 $Artifacts = Join-Path $ReleaseDir "artifacts"
 $Version = (Get-Content (Join-Path $Root "VERSION") -Raw).Trim()
+$BuildVersion = $Version
+if ($env:AVELRA_BUILD_ID) {
+    $BuildVersion = (python scripts/release/version.py --base $Version --build-id $env:AVELRA_BUILD_ID --kind nsis).Trim()
+    if ($LASTEXITCODE -ne 0) { throw "build version generation failed" }
+}
 if (-not $ArtifactLabel) { $ArtifactLabel = $Version }
 $Output = Join-Path $Artifacts "avelra-$ArtifactLabel-windows-x64-setup.exe"
 $Nsi = Join-Path $env:TEMP "avelra-$ArtifactLabel.nsi"
@@ -71,7 +76,7 @@ Section "Avelra" SecMain
   File /r "$TreeForNsis\*"
   WriteUninstaller "`$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "DisplayName" "Avelra"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "DisplayVersion" "$Version"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "DisplayVersion" "$BuildVersion"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "Publisher" "Avelra"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "InstallLocation" "`$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Avelra" "UninstallString" '"`$INSTDIR\uninstall.exe"'
@@ -97,7 +102,7 @@ if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
 $ManifestDir = Join-Path $ReleaseDir "install-manifests"
 New-Item -ItemType Directory -Force -Path $ManifestDir | Out-Null
 python scripts/release/install_manifest.py --source nsis --artifact $Output `
-  --root $Tree --version $Version --target windows-x64 `
+  --root $Tree --version $BuildVersion --target windows-x64 `
   --commit (git rev-parse HEAD) --install-root-kind env `
   --install-root-value LOCALAPPDATA --install-root-subdir Avelra `
   --package-manager nsis --package-arch windows-x64 `
