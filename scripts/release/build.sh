@@ -11,7 +11,7 @@ TARGET="${AVELRA_TARGET:-linux-x64}"
 VERSION="$(cat "$ROOT/VERSION")"
 ARTIFACT_LABEL="${AVELRA_ARTIFACT_LABEL:-$VERSION}"
 BUILD_ID="${AVELRA_BUILD_ID:-$(git rev-parse --short HEAD 2>/dev/null || printf unknown)}"
-BUILD_VERSION="$(python3 "$ROOT/scripts/release/version.py" --base "$VERSION" --build-id "$BUILD_ID" --kind deb)"
+BUILD_VERSION="$(python3 "$ROOT/scripts/release/version.py" --base "$VERSION" --build-id "$BUILD_ID" --kind display)"
 BIN_DIR="$BUILD_DIR/bin"
 LIBEXEC_DIR="$BUILD_DIR/libexec/avelra"
 SHARE_DIR="$BUILD_DIR/share/avelra"
@@ -117,7 +117,7 @@ if [[ "$MODE" == "all" || "$MODE" == "tar" ]]; then
   python3 "$ROOT/scripts/release/install_manifest.py" \
     --source tar --artifact "$STAGE/artifacts/$PACKAGE_NAME.tar.gz" \
     --root "$STAGE/tarroot/$PACKAGE_NAME" --version "$BUILD_VERSION" \
-    --target "$TARGET" --commit "$COMMIT" --install-root-kind prefix \
+    --target "$TARGET" --commit "$COMMIT" --build-id "$BUILD_ID" --base-version "$VERSION" --channel pre-release --install-root-kind prefix \
     --package-manager archive --package-arch "$TARGET" \
     --output "$STAGE/install-manifests/tar.json"
 fi
@@ -153,7 +153,7 @@ CONTROL
   python3 "$ROOT/scripts/release/install_manifest.py" \
     --source deb --artifact "$STAGE/artifacts/avelra_${VERSION}_amd64.deb" \
     --root "$DEB_ROOT/usr" --version "$BUILD_VERSION" --target "$TARGET" \
-    --commit "$COMMIT" --install-root-kind absolute --install-root-value /usr \
+    --commit "$COMMIT" --build-id "$BUILD_ID" --base-version "$VERSION" --channel pre-release --install-root-kind absolute --install-root-value /usr \
     --package-manager dpkg --package-arch amd64 \
     --package-metadata '{"depends":["libgtk-3-0t64 | libgtk-3-0","libwebkit2gtk-4.1-0"]}' \
     --output "$STAGE/install-manifests/deb.json"
