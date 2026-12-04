@@ -120,8 +120,9 @@ def main() -> int:
             subprocess.run([
                 sys.executable, str(ROOT / "scripts/release/install_manifest.py"),
                 "--source", "zip", "--artifact", str(artifacts / f"{name}.zip"),
-                "--root", str(tree), "--version", args.version, "--target", args.target,
-                "--commit", args.commit, "--install-root-kind", "prefix",
+                "--root", str(tree), "--version", build_version, "--target", args.target,
+                "--commit", args.commit, "--build-id", os.environ.get("AVELRA_BUILD_ID", ""),
+                "--base-version", args.version, "--channel", "pre-release", "--install-root-kind", "prefix",
                 "--package-manager", "archive", "--package-arch", args.target,
                 "--output", str(manifests / "zip.json"),
             ], check=True)
@@ -131,8 +132,9 @@ def main() -> int:
             subprocess.run([
                 sys.executable, str(ROOT / "scripts/release/install_manifest.py"),
                 "--source", "tar", "--artifact", str(artifacts / f"{name}.tar.gz"),
-                "--root", str(tree), "--version", args.version, "--target", args.target,
-                "--commit", args.commit, "--install-root-kind", "prefix",
+                "--root", str(tree), "--version", build_version, "--target", args.target,
+                "--commit", args.commit, "--build-id", os.environ.get("AVELRA_BUILD_ID", ""),
+                "--base-version", args.version, "--channel", "pre-release", "--install-root-kind", "prefix",
                 "--package-manager", "archive", "--package-arch", args.target,
                 "--output", str(manifests / "tar.json"),
             ], check=True)

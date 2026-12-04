@@ -26,7 +26,7 @@ hdiutil create -volname "Avelra" -srcfolder "$TREE" -ov -format UDZO "$OUT"
 MANIFESTS="$RELEASE_DIR/install-manifests"
 mkdir -p "$MANIFESTS"
 python3 "$ROOT/scripts/release/install_manifest.py" \
-  --source dmg --artifact "$OUT" --root "$TREE" --version "$BUILD_VERSION" \
+  --source dmg --artifact "$OUT" --root "$TREE" --version "$BUILD_VERSION" --build-id "${AVELRA_BUILD_ID:-}" --base-version "$VERSION" --channel pre-release \
   --target "$TARGET" --commit "$(git rev-parse HEAD)" \
   --install-root-kind prefix --package-manager archive --package-arch "$TARGET" \
   --output "$MANIFESTS/dmg.json"

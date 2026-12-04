@@ -38,6 +38,9 @@ def main() -> int:
     ap.add_argument("--version", required=True)
     ap.add_argument("--target", required=True)
     ap.add_argument("--commit", required=True)
+    ap.add_argument("--build-id", default="")
+    ap.add_argument("--base-version", default="")
+    ap.add_argument("--channel", default="release")
     ap.add_argument("--install-root-kind", required=True, choices=["prefix", "absolute", "env"])
     ap.add_argument("--install-root-value", default=None)
     ap.add_argument("--install-root-subdir", default=None)
@@ -58,6 +61,9 @@ def main() -> int:
         "schema_version": SCHEMA,
         "source": args.source,
         "release": {"version": args.version, "target": args.target, "commit": args.commit},
+        "identity": {"version": args.version, "base_version": args.base_version or args.version,
+                     "build_id": args.build_id, "commit": args.commit,
+                     "channel": args.channel},
         "artifact": {"name": args.artifact.name, "sha256": sha256(args.artifact),
                      "size": args.artifact.stat().st_size},
         "install_root": {"kind": args.install_root_kind, "value": args.install_root_value,
