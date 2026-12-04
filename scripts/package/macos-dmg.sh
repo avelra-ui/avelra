@@ -9,6 +9,10 @@ if [[ -z "$RELEASE_DIR" ]]; then
   exit 2
 fi
 VERSION="$(cat "$ROOT/VERSION")"
+BUILD_VERSION="$VERSION"
+if [[ -n "${AVELRA_BUILD_ID:-}" ]]; then
+  BUILD_VERSION="$(python3 "$ROOT/scripts/release/version.py" --base "$VERSION" --build-id "$AVELRA_BUILD_ID" --kind display)"
+fi
 ARTIFACT_LABEL="${AVELRA_ARTIFACT_LABEL:-$VERSION}"
 TARGET="${AVELRA_TARGET:-macos-x64}"
 TREE="$RELEASE_DIR/tree"
@@ -22,7 +26,7 @@ hdiutil create -volname "Avelra" -srcfolder "$TREE" -ov -format UDZO "$OUT"
 MANIFESTS="$RELEASE_DIR/install-manifests"
 mkdir -p "$MANIFESTS"
 python3 "$ROOT/scripts/release/install_manifest.py" \
-  --source dmg --artifact "$OUT" --root "$TREE" --version "$VERSION" \
+  --source dmg --artifact "$OUT" --root "$TREE" --version "$BUILD_VERSION" \
   --target "$TARGET" --commit "$(git rev-parse HEAD)" \
   --install-root-kind prefix --package-manager archive --package-arch "$TARGET" \
   --output "$MANIFESTS/dmg.json"

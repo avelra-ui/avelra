@@ -10,6 +10,8 @@ RELEASES_DIR="${AVELRA_RELEASES_DIR:-$BUILD_DIR/releases}"
 TARGET="${AVELRA_TARGET:-linux-x64}"
 VERSION="$(cat "$ROOT/VERSION")"
 ARTIFACT_LABEL="${AVELRA_ARTIFACT_LABEL:-$VERSION}"
+BUILD_ID="${AVELRA_BUILD_ID:-$(git rev-parse --short HEAD 2>/dev/null || printf unknown)}"
+BUILD_VERSION="$(python3 "$ROOT/scripts/release/version.py" --base "$VERSION" --build-id "$BUILD_ID" --kind deb)"
 BIN_DIR="$BUILD_DIR/bin"
 LIBEXEC_DIR="$BUILD_DIR/libexec/avelra"
 SHARE_DIR="$BUILD_DIR/share/avelra"
@@ -114,7 +116,7 @@ if [[ "$MODE" == "all" || "$MODE" == "tar" ]]; then
     -C "$STAGE/tarroot" "$PACKAGE_NAME"
   python3 "$ROOT/scripts/release/install_manifest.py" \
     --source tar --artifact "$STAGE/artifacts/$PACKAGE_NAME.tar.gz" \
-    --root "$STAGE/tarroot/$PACKAGE_NAME" --version "$VERSION" \
+    --root "$STAGE/tarroot/$PACKAGE_NAME" --version "$BUILD_VERSION" \
     --target "$TARGET" --commit "$COMMIT" --install-root-kind prefix \
     --package-manager archive --package-arch "$TARGET" \
     --output "$STAGE/install-manifests/tar.json"
@@ -138,7 +140,7 @@ if [[ "$MODE" == "all" || "$MODE" == "deb" ]]; then
   chmod 0755 "$DEB_ROOT/usr/bin/avelra" "$DEB_ROOT/usr/libexec/avelra/"*
   cat > "$DEB_ROOT/DEBIAN/control" <<CONTROL
 Package: avelra
-Version: $VERSION
+Version: $BUILD_VERSION
 Section: devel
 Priority: optional
 Architecture: amd64
@@ -150,7 +152,7 @@ CONTROL
     "$STAGE/artifacts/avelra_${VERSION}_amd64.deb"
   python3 "$ROOT/scripts/release/install_manifest.py" \
     --source deb --artifact "$STAGE/artifacts/avelra_${VERSION}_amd64.deb" \
-    --root "$DEB_ROOT/usr" --version "$VERSION" --target "$TARGET" \
+    --root "$DEB_ROOT/usr" --version "$BUILD_VERSION" --target "$TARGET" \
     --commit "$COMMIT" --install-root-kind absolute --install-root-value /usr \
     --package-manager dpkg --package-arch amd64 \
     --package-metadata '{"depends":["libgtk-3-0t64 | libgtk-3-0","libwebkit2gtk-4.1-0"]}' \

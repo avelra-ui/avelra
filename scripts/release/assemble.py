@@ -49,6 +49,13 @@ def main() -> int:
     args = parser.parse_args()
 
     label = args.artifact_label or args.version
+    build_version = args.version
+    if os.environ.get("AVELRA_BUILD_ID"):
+        build_version = subprocess.check_output([
+            sys.executable, str(ROOT / "scripts/release/version.py"),
+            "--base", args.version, "--build-id", os.environ["AVELRA_BUILD_ID"],
+            "--kind", "display",
+        ], text=True).strip()
     spec = TARGETS[args.target]
     suffix = spec["suffix"]
     build = args.build_dir
@@ -91,7 +98,7 @@ def main() -> int:
             [
                 sys.executable, str(ROOT / "scripts/release/manifest.py"),
                 "--tree", str(tree),
-                "--version", args.version,
+                "--version", build_version,
                 "--target", args.target,
                 "--commit", args.commit,
                 "--output", str(manifest),
