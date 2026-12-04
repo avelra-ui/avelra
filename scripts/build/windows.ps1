@@ -13,7 +13,11 @@ $Share = Join-Path $BuildDir "share/avelra/templates/app"
 $Lib = Join-Path $BuildDir "vendor/webview/windows/lib/webview_static.lib"
 
 New-Item -ItemType Directory -Force -Path $BinDir, $LibExec, (Join-Path $BuildDir "nimcache-win") | Out-Null
-$Version = (Get-Content (Join-Path $Root "VERSION") -Raw).Trim()
+$BaseVersion = (Get-Content (Join-Path $Root "VERSION") -Raw).Trim()
+$Version = $BaseVersion
+if ($env:AVELRA_BUILD_ID) {
+    $Version = (python scripts/release/version.py --base $BaseVersion --build-id $env:AVELRA_BUILD_ID --kind display).Trim()
+}
 $Common = @(
     "c", "-d:release", "--opt:size", "--mm:orc", "-d:strip", "--hints:off",
     "--os:windows", "--cpu:amd64", "--cc:vcc", "--path:src",

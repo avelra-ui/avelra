@@ -95,8 +95,8 @@ for file in "$TREE/bin/avelra" \
   [[ -x "$file" ]] || { echo "release tree is not executable: $file" >&2; exit 1; }
 done
 CLI_VERSION="$("$TREE/bin/avelra" --version | awk '{print $2}')"
-if [[ "$CLI_VERSION" != "$VERSION" ]]; then
-  echo "VERSION/CLI mismatch: VERSION=$VERSION, avelra --version=$CLI_VERSION" >&2
+if [[ "$CLI_VERSION" != "$BUILD_VERSION" ]]; then
+  echo "VERSION/CLI mismatch: VERSION=$BUILD_VERSION, avelra --version=$CLI_VERSION" >&2
   exit 1
 fi
 

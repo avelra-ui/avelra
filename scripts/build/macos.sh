@@ -18,7 +18,9 @@ LIB="$BUILD_DIR/vendor/webview/macos/lib/libwebview.a"
 export BUILD_DIR LIBEXEC_DIR
 
 mkdir -p "$BIN_DIR" "$LIBEXEC_DIR" "$BUILD_DIR/nimcache-macos-$ARCH"
-VERSION="$(cat "$ROOT/VERSION")"
+BASE_VERSION="$(cat "$ROOT/VERSION")"
+VERSION="$BASE_VERSION"
+if [[ -n "${AVELRA_BUILD_ID:-}" ]]; then VERSION="$(python3 "$ROOT/scripts/release/version.py" --base "$BASE_VERSION" --build-id "$AVELRA_BUILD_ID" --kind display)"; fi
 COMMON=(c -d:release --opt:size --mm:orc -d:strip --hints:off
   "--os:macosx" "--cpu:$NIM_CPU" "--path:src" "-d:avelraVersion=$VERSION"
   "--passC:-arch" "--passC:$CLANG_ARCH" "--passL:-arch" "--passL:$CLANG_ARCH")

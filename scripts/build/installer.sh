@@ -4,7 +4,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-VERSION="$(cat "$ROOT/VERSION")"
+BASE_VERSION="$(cat "$ROOT/VERSION")"
+VERSION="$BASE_VERSION"
+if [[ -n "${AVELRA_BUILD_ID:-}" ]]; then
+  VERSION="$(python3 "$ROOT/scripts/release/version.py" --base "$BASE_VERSION" --build-id "$AVELRA_BUILD_ID" --kind display)"
+fi
 export AVELRA_VERSION="$VERSION"
 
 BUILD_DIR="${BUILD_DIR:-$ROOT/build}"
